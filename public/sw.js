@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alreda-paints-pwa-v6';
+const CACHE_NAME = 'alreda-paints-pwa-v7';
 const SHELL_ASSETS = [
   '/',
   '/offline.html',
