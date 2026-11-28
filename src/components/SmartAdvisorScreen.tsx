@@ -1,13 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Bot,
-  Sparkles,
-  Send,
-  Phone,
-  MessageCircle,
-  RotateCcw,
-  Palette,
-  ArrowRight
+  Bot, Sparkles, Send, Phone, MessageCircle, RotateCcw, Palette, ArrowRight
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyData';
 import { OFFICIAL_JOTUN_PALETTE } from '../data/jotunColors';
@@ -26,13 +19,7 @@ interface SmartAdvisorScreenProps {
 }
 
 function normalizeArabicForMatch(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/[\u064B-\u065F]/g, '')
-    .trim();
+  return value.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u065F]/g, '').trim();
 }
 
 function extractMentionedJotunColors(text: string): JotunColor[] {
@@ -40,20 +27,13 @@ function extractMentionedJotunColors(text: string): JotunColor[] {
   const norm = normalizeArabicForMatch(text);
   const found: JotunColor[] = [];
   const seen = new Set<string>();
-
   for (const color of OFFICIAL_JOTUN_PALETTE) {
     if (seen.has(color.id)) continue;
     const codeRegex = new RegExp(`(?:^|\\D)${color.code}(?:\\D|$)`);
     const ar = normalizeArabicForMatch(color.nameAr);
     const en = color.nameEn.toLowerCase();
-    const matchesCode = codeRegex.test(text);
-    const matchesName =
-      (ar.length >= 4 && norm.includes(ar)) || (en.length >= 4 && norm.includes(en));
-
-    if (matchesCode || matchesName) {
-      seen.add(color.id);
-      found.push(color);
-      if (found.length >= 6) break;
+    if (codeRegex.test(text) || (ar.length >= 4 && norm.includes(ar)) || (en.length >= 4 && norm.includes(en))) {
+      seen.add(color.id); found.push(color); if (found.length >= 6) break;
     }
   }
   return found;
@@ -61,21 +41,14 @@ function extractMentionedJotunColors(text: string): JotunColor[] {
 
 const INITIAL_MESSAGES: Message[] = [
   {
-    id: 'welcome-msg',
-    role: 'assistant',
+    id: 'welcome-msg', role: 'assistant',
     text: `أهلاً بك في **الرضا للدهانات والديكور**!\nنغطي **القاهرة الكبرى بالكامل**، وأقدر أساعدك فوراً في:\n• **الخدمات:** تأسيس، تشطيب، شيبورد، ورق حائط، بديل رخام (كل جديد وقديم في عالم الدهانات).\n• **حسابات الكميات التقريبية** حسب مساحة الأرضية وألوان جوتن الرسمية مع الانتقال المباشر لكتالوج الألوان.\n• **التواصل والمعاينة:** **${COMPANY_INFO.phone}** (اتصال أو واتساب).`,
     timestamp: 'الآن',
   },
 ];
 
 const SUGGESTED_QUESTIONS = [
-  'شقة 70 متر أرضية محتاجة خامات إيه؟',
-  'عايز تفاصيل لون لايمستون 10341',
-  'إيه هو لون البريز 0552؟',
-  'إيه أسعاركم ومدة التنفيذ؟',
-  'إيه الخدمات اللي بتقدموها؟',
-  'بتغطوا مناطق إيه؟',
-  'ليه أختار الرضا للدهانات؟',
+  'شقة 70 متر أرضية محتاجة خامات إيه؟', 'عايز تفاصيل لون لايمستون 10341', 'إيه هو لون البريز 0552؟', 'إيه أسعاركم ومدة التنفيذ؟', 'إيه الخدمات اللي بتقدموها؟', 'بتغطوا مناطق إيه؟', 'ليه أختار الرضا للدهانات؟',
 ];
 
 export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAdvisorScreenProps) {
@@ -87,9 +60,7 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.visualViewport) return;
@@ -107,96 +78,51 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
     };
   }, []);
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, isTyping]);
+  useEffect(() => { scrollToBottom(); }, [messages, isTyping]);
 
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputText).trim();
     if (!text || isLoading) return;
 
-    const userMsg: Message = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      text,
-      timestamp: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
-    };
-
+    const userMsg: Message = { id: `user-${Date.now()}`, role: 'user', text, timestamp: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) };
     const newMessages = [...messages, userMsg];
-    setMessages(newMessages);
-    setInputText('');
-    setIsLoading(true);
-    setIsTyping(true);
+    setMessages(newMessages); setInputText(''); setIsLoading(true); setIsTyping(true);
 
     const botMsgId = `bot-${Date.now()}`;
     const botTimestamp = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
     try {
-      // جلب المفتاح من متغيرات البيئة في Vite
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-      if (!apiKey) throw new Error('API key missing');
-
-      const contents = newMessages
-        .filter((m) => m.id !== 'welcome-msg')
-        .slice(-6)
-        .map((m) => ({
-          role: m.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: m.text }]
-        }));
-
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-8b:generateContent?key=${apiKey}`, {
+      const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents }),
+        body: JSON.stringify({
+          message: text,
+          history: messages.filter((m) => m.id !== 'welcome-msg').slice(-6).map((m) => ({ role: m.role, text: m.text })),
+        }),
       });
 
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error?.message || 'Error from Gemini');
-
-      const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، لم أستطع توليد رد.";
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error from server');
 
       setIsTyping(false);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: botMsgId,
-          role: 'assistant',
-          text: replyText,
-          timestamp: botTimestamp,
-        },
-      ]);
-
-    } catch (err: any) {
+      setMessages((prev) => [...prev, { id: botMsgId, role: 'assistant', text: data.reply, timestamp: botTimestamp }]);
+    } catch (err) {
       setIsTyping(false);
-      const fallbackText = `عذراً، حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى أو التواصل معنا على ${COMPANY_INFO.phone}.`;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `bot-fallback-${Date.now()}`,
-          role: 'assistant',
-          text: fallbackText,
-          timestamp: botTimestamp,
-        },
-      ]);
+      setMessages((prev) => [...prev, { id: `bot-fallback-${Date.now()}`, role: 'assistant', text: `عذراً، حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى أو التواصل معنا على ${COMPANY_INFO.phone}.`, timestamp: botTimestamp }]);
     } finally {
       setIsLoading(false);
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   };
 
-  const handleResetChat = () => {
-    setMessages(INITIAL_MESSAGES);
-    setInputText('');
-  };
+  const handleResetChat = () => { setMessages(INITIAL_MESSAGES); setInputText(''); };
 
   const formatMessageText = (text: string) => {
     return text.split('\n').map((line, idx) => {
       if (!line.trim()) return <div key={idx} className="h-1.5" />;
       const parts = line.split(/(\*\*.*?\*\*)/g);
       const renderedLine = parts.map((part, pIdx) => {
-        if (part.startsWith('**') && part.endsWith('**')) {
-          return <strong key={pIdx} className="font-extrabold text-[#9b4916]">{part.slice(2, -2)}</strong>;
-        }
+        if (part.startsWith('**') && part.endsWith('**')) return <strong key={pIdx} className="font-extrabold text-[#9b4916]">{part.slice(2, -2)}</strong>;
         return part;
       });
       return <p key={idx} className="leading-relaxed my-0.5">{renderedLine}</p>;
@@ -204,10 +130,7 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
   };
 
   return (
-    <div
-      style={viewportHeight ? { height: `${viewportHeight - 64}px` } : undefined}
-      className="flex flex-col h-full max-h-full w-full max-w-4xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-[#c87a3e]/20 overflow-hidden relative transition-all duration-150"
-    >
+    <div style={viewportHeight ? { height: `${viewportHeight - 64}px` } : undefined} className="flex flex-col h-full max-h-full w-full max-w-4xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-[#c87a3e]/20 overflow-hidden relative transition-all duration-150">
       <div className="bg-gradient-to-r from-neutral-900 via-neutral-950 to-neutral-900 text-white px-3 sm:px-4 py-2 flex items-center justify-between border-b border-[#c87a3e]/30 shrink-0">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => onNavigate('home')} className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer" title="رجوع للرئيسية"><ArrowRight className="w-4 h-4" /></button>
@@ -221,7 +144,6 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
           <button type="button" onClick={handleResetChat} className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer" title="إعادة بدء"><RotateCcw className="w-3.5 h-3.5" /></button>
         </div>
       </div>
-
       <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3 bg-gradient-to-b from-neutral-50/70 to-white">
         {messages.map((msg) => {
           const isBot = msg.role === 'assistant';
@@ -236,10 +158,9 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
                     {isBot && mentionedColors.length > 0 && (
                       <div className="mt-2.5 pt-2 border-t border-neutral-100 flex flex-wrap gap-1.5">
                         {mentionedColors.map((color) => (
-                          <button key={color.id} type="button" onClick={() => onOpenColorInCatalog ? onOpenColorInCatalog(color) : onNavigate('jotun_colors')} className="flex items-center gap-2 bg-[#faf5f0] hover:bg-[#c87a3e]/15 border border-[#c87a3e]/35 rounded-xl px-2.5 py-1.5 text-right transition-all cursor-pointer active:scale-95 shadow-2xs" title={`اضغط لعرض لون ${color.nameAr} (${color.code})`}>
+                          <button key={color.id} type="button" onClick={() => onOpenColorInCatalog ? onOpenColorInCatalog(color) : onNavigate('jotun_colors')} className="flex items-center gap-2 bg-[#faf5f0] hover:bg-[#c87a3e]/15 border border-[#c87a3e]/35 rounded-xl px-2.5 py-1.5 text-right transition-all cursor-pointer active:scale-95 shadow-2xs">
                             <span className="w-4 h-4 rounded-md border border-black/15 shrink-0" style={{ backgroundColor: color.hex }} />
                             <span className="text-[11px] font-bold text-[#1c1917]">{color.nameAr} <span className="font-mono text-[#9b4916]">{color.code}</span></span>
-                            <span className="text-[10px] font-bold text-[#9b4916] flex items-center gap-0.5"><Palette className="w-3 h-3" /><span>كتالوج الألوان</span></span>
                           </button>
                         ))}
                       </div>
@@ -264,13 +185,11 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
         )}
         <div ref={messagesEndRef} />
       </div>
-
       <div className="px-3 py-1.5 bg-neutral-50/90 border-t border-neutral-200/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
         {SUGGESTED_QUESTIONS.map((q, i) => (
           <button key={i} type="button" disabled={isLoading} onClick={() => handleSendMessage(q)} className="shrink-0 text-[10px] sm:text-[11px] bg-white hover:bg-[#c87a3e]/10 text-neutral-700 hover:text-[#9b4916] border border-neutral-200 hover:border-[#c87a3e]/40 rounded-full px-2.5 py-1 transition-all text-right active:scale-95 disabled:opacity-50 font-medium shadow-2xs cursor-pointer whitespace-nowrap">{q}</button>
         ))}
       </div>
-
       <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="p-2 sm:p-2.5 bg-white border-t border-neutral-200 flex items-center gap-2 shrink-0 shadow-sm">
         <input ref={inputRef} type="text" value={inputText} onChange={(e) => setInputText(e.target.value)} onFocus={() => { setTimeout(scrollToBottom, 200); }} placeholder="اسأل المستشار الذكي عن الألوان والديكور..." disabled={isLoading} className="flex-1 bg-neutral-100/90 border border-neutral-300 focus:border-[#c87a3e] rounded-xl px-3 py-2 text-xs sm:text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-[#c87a3e]/20 transition-all disabled:opacity-50" />
         <button type="submit" disabled={!inputText.trim() || isLoading} className="h-9 sm:h-10 px-3.5 rounded-xl copper-btn-gradient text-white flex items-center justify-center gap-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 active:scale-95 transition-all shadow-sm font-bold text-xs sm:text-sm cursor-pointer" title="إرسال"><span className="hidden xs:inline">إرسال</span><Send className="w-3.5 h-3.5 -scale-x-100" /></button>
