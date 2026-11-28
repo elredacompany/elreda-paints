@@ -1,47 +1,35 @@
-export default async function handler(req, res) {
+export const config = { runtime: 'edge' };
+
+export default async function handler(req) {
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), { status: 405 });
   }
-
   try {
-    const { message, history } = req.body;
+    const { message, history } = await req.json();
     const apiKey = process.env.GEMINI_API_KEY;
-
     if (!apiKey) {
-      return res.status(500).json({ error: 'API key is missing' });
+      return new Response(JSON.stringify({ error: 'API key is missing' }), { status: 500 });
     }
-
     const contents = history ? history.map(msg => ({
       role: msg.role === 'assistant' ? 'model' : 'user',
       parts: [{ text: msg.text }]
     })) : [];
+    contents.push({ role: 'user', parts: [{ text: message }] });
 
-    contents.push({
-      role: 'user',
-      parts: [{ text: message }]
-    });
-
-    // استخدام نموذج بديل ومستقر
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents }),
     });
-
     const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error?.message || 'Error from Gemini API');
-    }
-
+    if (!response.ok) throw new Error(data.error?.message || 'Error from Gemini API');
     const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، لم أستطع توليد رد.";
 
-    return res.status(200).json({ reply: replyText });
-
+    return new Response(JSON.stringify({ reply: replyText }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
   } catch (error) {
-    console.error('API Error:', error);
-    return res.status(500).json({ error: 'Internal Server Error' });
+    return new Response(JSON.stringify({ error: 'Internal Server Error' }), { status: 500 });
   }
 }
