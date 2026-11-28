@@ -92,7 +92,6 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
     const botTimestamp = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
     try {
-      // قراءة المفتاح من إعدادات Vite في Vercel
       const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
       if (!apiKey) {
         throw new Error("مفتاح API غير موجود في إعدادات Vercel");
@@ -106,7 +105,8 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
           parts: [{ text: m.text }]
         }));
 
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+      // تم تغيير الموديل إلى gemini-2.5-flash
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents }),
