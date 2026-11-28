@@ -92,23 +92,44 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
     const botTimestamp = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
     try {
-      const res = await fetch('/api/chat', {
+      // قراءة المفتاح من إعدادات Vite في Vercel
+      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+      if (!apiKey) {
+        throw new Error("مفتاح API غير موجود في إعدادات Vercel");
+      }
+
+      const contents = newMessages
+        .filter((m) => m.id !== 'welcome-msg')
+        .slice(-6)
+        .map((m) => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.text }]
+        }));
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: text,
-          history: messages.filter((m) => m.id !== 'welcome-msg').slice(-6).map((m) => ({ role: m.role, text: m.text })),
-        }),
+        body: JSON.stringify({ contents }),
       });
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Error from server');
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error?.message || 'Error from Gemini');
+      }
+
+      const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، لم أستطع توليد رد.";
 
       setIsTyping(false);
-      setMessages((prev) => [...prev, { id: botMsgId, role: 'assistant', text: data.reply, timestamp: botTimestamp }]);
-    } catch (err) {
+      setMessages((prev) => [...prev, { id: botMsgId, role: 'assistant', text: replyText, timestamp: botTimestamp }]);
+    } catch (err: any) {
+      console.error("خطأ تفصيلي:", err);
       setIsTyping(false);
-      setMessages((prev) => [...prev, { id: `bot-fallback-${Date.now()}`, role: 'assistant', text: `عذراً، حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى أو التواصل معنا على ${COMPANY_INFO.phone}.`, timestamp: botTimestamp }]);
+      setMessages((prev) => [...prev, { 
+        id: `bot-fallback-${Date.now()}`, 
+        role: 'assistant', 
+        text: `عذراً، حدث خطأ في الاتصال: ${err.message}. يرجى المحاولة مرة أخرى أو التواصل معنا على ${COMPANY_INFO.phone}.`, 
+        timestamp: botTimestamp 
+      }]);
     } finally {
       setIsLoading(false);
       setTimeout(() => inputRef.current?.focus(), 100);
@@ -196,4 +217,4 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
       </form>
     </div>
   );
-    }
+}
