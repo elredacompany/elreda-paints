@@ -9,7 +9,7 @@ export default async function handler(req) {
     const apiKey = process.env.GEMINI_API_KEY;
     
     if (!apiKey) {
-      return new Response(JSON.stringify({ error: 'API key is missing in Vercel settings' }), { status: 500 });
+      return new Response(JSON.stringify({ error: 'API key is missing' }), { status: 500 });
     }
 
     const contents = history ? history.map(msg => ({
@@ -19,8 +19,11 @@ export default async function handler(req) {
     
     contents.push({ role: 'user', parts: [{ text: message }] });
 
-    // ✅ استخدام Authorization header لمفتاح AQ الجديد
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
+    // ✅ الطريقة الصحيحة لمفتاح AQ - باستخدام Vertex AI endpoint
+    const projectId = 'bustling-psyche-516312-t4'; // Project ID بتاعك
+    const url = `https://us-central1-aiplatform.googleapis.com/v1/projects/${projectId}/locations/us-central1/publishers/google/models/gemini-2.0-flash:generateContent`;
+
+    const response = await fetch(url, {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
