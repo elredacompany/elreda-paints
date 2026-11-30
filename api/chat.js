@@ -19,10 +19,13 @@ export default async function handler(req) {
     
     contents.push({ role: 'user', parts: [{ text: message }] });
 
-    // استخدام موديل 2.5 flash الأحدث والمستقر
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+    // ✅ استخدام Authorization header لمفتاح AQ الجديد
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
       body: JSON.stringify({ contents }),
     });
     
