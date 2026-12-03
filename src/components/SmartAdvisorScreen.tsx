@@ -42,13 +42,13 @@ function extractMentionedJotunColors(text: string): JotunColor[] {
 const INITIAL_MESSAGES: Message[] = [
   {
     id: 'welcome-msg', role: 'assistant',
-    text: `أهلاً بك في **الرضا للدهانات والديكور**!\nنغطي **القاهرة الكبرى بالكامل**، وأقدر أساعدك فوراً في:\n• **الخدمات:** تأسيس، تشطيب، شيبورد، ورق حائط، بديل رخام (كل جديد وقديم في عالم الدهانات).\n• **حسابات الكميات التقريبية** حسب مساحة الأرضية وألوان جوتن الرسمية مع الانتقال المباشر لكتالوج الألوان.\n• **التواصل والمعاينة:** **${COMPANY_INFO.phone}** (اتصال أو واتساب).`,
+    text: `أهلاً بك في **الرضا للدهانات والديكور**!\nأنا المستشار الهندسي الذكي الخاص بك. يمكنك كتابة مساحة الأرضية (مثلاً: شقة 70 متر) وسأقوم بحساب الكميات التقريبية الدقيقة لك.`,
     timestamp: 'الآن',
   },
 ];
 
 const SUGGESTED_QUESTIONS = [
-  'شقة 70 متر أرضية محتاجة خامات إيه؟', 'عايز تفاصيل لون لايمستون 10341', 'إيه هو لون البريز 0552؟', 'إيه أسعاركم ومدة التنفيذ؟', 'إيه الخدمات اللي بتقدموها؟', 'بتغطوا مناطق إيه؟', 'ليه أختار الرضا للدهانات؟',
+  'شقة 70 متر أرضية محتاجة خامات إيه؟', 'عايز تفاصيل لون لايمستون 10341', 'إيه هو لون البريز 0552؟', 'إيه أسعاركم ومدة التنفيذ؟'
 ];
 
 export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAdvisorScreenProps) {
@@ -102,7 +102,7 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
       setMessages((prev) => [...prev, { id: botMsgId, role: 'assistant', text: data.reply, timestamp: botTimestamp }]);
     } catch (err: any) {
       setIsTyping(false);
-      setMessages((prev) => [...prev, { id: `bot-fallback-${Date.now()}`, role: 'assistant', text: `خطأ: ${err.message}`, timestamp: botTimestamp }]);
+      setMessages((prev) => [...prev, { id: `bot-fallback-${Date.now()}`, role: 'assistant', text: `عذراً، حدث خطأ في الاتصال. يرجى التواصل معنا على ${COMPANY_INFO.phone}`, timestamp: botTimestamp }]);
     } finally {
       setIsLoading(false);
       setTimeout(() => inputRef.current?.focus(), 100);
@@ -113,81 +113,124 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: SmartAd
 
   const formatMessageText = (text: string) => {
     return text.split('\n').map((line, idx) => {
-      if (!line.trim()) return <div key={idx} className="h-1.5" />;
+      if (!line.trim()) return <div key={idx} className="h-2" />;
+      
       const parts = line.split(/(\*\*.*?\*\*)/g);
       const renderedLine = parts.map((part, pIdx) => {
-        if (part.startsWith('**') && part.endsWith('**')) return <strong key={pIdx} className="font-extrabold text-[#9b4916]">{part.slice(2, -2)}</strong>;
+        if (part.startsWith('**') && part.endsWith('**')) {
+          return <strong key={pIdx} className="font-bold text-[#c87a3e]">{part.slice(2, -2)}</strong>;
+        }
         return part;
       });
-      return <p key={idx} className="leading-relaxed my-0.5">{renderedLine}</p>;
+
+      if (line.trim().startsWith('*')) {
+        return <li key={idx} className="ml-4 list-disc mb-1 text-sm leading-relaxed text-gray-700">{renderedLine}</li>;
+      }
+      return <p key={idx} className="mb-1 text-sm leading-relaxed text-gray-700">{renderedLine}</p>;
     });
   };
 
   return (
-    <div style={viewportHeight ? { height: `${viewportHeight - 64}px` } : undefined} className="flex flex-col h-full max-h-full w-full max-w-4xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-[#c87a3e]/20 overflow-hidden relative transition-all duration-150">
-      <div className="bg-gradient-to-r from-neutral-900 via-neutral-950 to-neutral-900 text-white px-3 sm:px-4 py-2 flex items-center justify-between border-b border-[#c87a3e]/30 shrink-0">
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => onNavigate('home')} className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer" title="رجوع للرئيسية"><ArrowRight className="w-4 h-4" /></button>
-          <div className="relative w-8 h-8 rounded-xl copper-btn-gradient flex items-center justify-center text-white shadow-xs shrink-0"><Bot className="w-4 h-4 stroke-[2.2]" /><span className="absolute -bottom-0.5 -left-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-neutral-950 animate-pulse" /></div>
-          <div><div className="flex items-center gap-1.5"><span className="font-black text-xs sm:text-sm text-white">المستشار الذكي</span><span className="text-[9px] bg-[#c87a3e]/25 text-[#e49b64] border border-[#c87a3e]/40 px-1.5 py-0.2 rounded-md font-mono">AI</span></div></div>
+    <div style={viewportHeight ? { height: `${viewportHeight - 64}px` } : undefined} className="flex flex-col h-full w-full max-w-4xl mx-auto bg-[#fcfaf8] rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border border-[#c87a3e]/20 relative">
+      
+      {/* Header */}
+      <div className="bg-gradient-to-r from-[#2c1e16] to-[#4a3325] text-white p-3 sm:px-5 flex items-center justify-between shrink-0 shadow-md z-10">
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => onNavigate('home')} className="p-1.5 hover:bg-white/10 rounded-full transition"><ArrowRight className="w-5 h-5" /></button>
+          <div className="relative">
+            <div className="w-10 h-10 bg-[#c87a3e] rounded-full flex items-center justify-center shadow-inner">
+              <Bot className="w-6 h-6 text-white" />
+            </div>
+            <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-[#2c1e16] rounded-full"></span>
+          </div>
+          <div>
+            <h2 className="font-bold text-sm">المستشار الذكي</h2>
+            <p className="text-[10px] text-gray-300">شركة الرضا للدهانات</p>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5">
-          <a href={COMPANY_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer" className="w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition-all shadow-xs" title="واتساب مباشر"><MessageCircle className="w-3.5 h-3.5" /></a>
-          <a href={`tel:${COMPANY_INFO.phone}`} className="w-7 h-7 rounded-lg copper-btn-gradient text-white flex items-center justify-center transition-all shadow-xs" title="اتصال هاتفي"><Phone className="w-3.5 h-3.5" /></a>
-          <button type="button" onClick={() => onNavigate('jotun_colors')} className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 flex items-center justify-center transition-colors cursor-pointer" title="كتالوج الألوان"><Palette className="w-3.5 h-3.5" /></button>
-          <button type="button" onClick={handleResetChat} className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer" title="إعادة بدء"><RotateCcw className="w-3.5 h-3.5" /></button>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => onNavigate('jotun_colors')} className="p-2 bg-white/10 hover:bg-white/20 rounded-full transition" title="كتالوج الألوان"><Palette className="w-4 h-4" /></button>
+          <a href={`tel:${COMPANY_INFO.phone}`} className="p-2 bg-white/10 hover:bg-white/20 rounded-full transition" title="اتصال"><Phone className="w-4 h-4" /></a>
+          <a href={COMPANY_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-green-600/80 hover:bg-green-500 rounded-full transition" title="واتساب"><MessageCircle className="w-4 h-4" /></a>
+          <button type="button" onClick={handleResetChat} className="p-2 bg-white/10 hover:bg-white/20 rounded-full transition" title="إعادة بدء"><RotateCcw className="w-4 h-4" /></button>
         </div>
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3 bg-gradient-to-b from-neutral-50/70 to-white">
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((msg) => {
           const isBot = msg.role === 'assistant';
           const mentionedColors = isBot ? extractMentionedJotunColors(msg.text) : [];
           return (
-            <div key={msg.id} className={`flex flex-col ${isBot ? 'items-start' : 'items-end'} animate-in fade-in duration-200`}>
-              <div className="flex items-start gap-1.5 max-w-[94%] sm:max-w-[85%]">
-                {isBot && <div className="w-6 h-6 rounded-lg copper-btn-gradient text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs"><Bot className="w-3.5 h-3.5" /></div>}
-                <div>
-                  <div className={`rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm shadow-2xs leading-relaxed ${isBot ? 'bg-white text-neutral-800 border border-neutral-200/90 rounded-tr-xs' : 'copper-btn-gradient text-white font-medium rounded-tl-xs shadow-xs'}`}>
-                    {isBot ? formatMessageText(msg.text) : msg.text}
-                    {isBot && mentionedColors.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-neutral-100 flex flex-wrap gap-1.5">
-                        {mentionedColors.map((color) => (
-                          <button key={color.id} type="button" onClick={() => onOpenColorInCatalog ? onOpenColorInCatalog(color) : onNavigate('jotun_colors')} className="flex items-center gap-2 bg-[#faf5f0] hover:bg-[#c87a3e]/15 border border-[#c87a3e]/35 rounded-xl px-2.5 py-1.5 text-right transition-all cursor-pointer active:scale-95 shadow-2xs">
-                            <span className="w-4 h-4 rounded-md border border-black/15 shrink-0" style={{ backgroundColor: color.hex }} />
-                            <span className="text-[11px] font-bold text-[#1c1917]">{color.nameAr} <span className="font-mono text-[#9b4916]">{color.code}</span></span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <span className="text-[9px] text-neutral-400 mt-0.5 px-1 block text-right">{msg.timestamp}</span>
+            <div key={msg.id} className={`flex ${isBot ? 'justify-start' : 'justify-start flex-row-reverse'} gap-2 animate-in fade-in duration-200`}>
+              <div className={`w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center shadow-sm ${isBot ? 'bg-[#c87a3e]/10 text-[#c87a3e] border border-[#c87a3e]/20' : 'bg-gray-200 text-gray-600'}`}>
+                {isBot ? <Bot className="w-5 h-5" /> : <User className="w-4 h-4" />}
+              </div>
+              <div className={`max-w-[85%] rounded-2xl p-3 shadow-sm ${isBot ? 'bg-white border border-gray-100 rounded-tl-sm' : 'bg-gradient-to-br from-[#c87a3e] to-[#a8612c] text-white rounded-tr-sm'}`}>
+                <div className={`${isBot ? '' : 'text-white'}`}>
+                  {isBot ? formatMessageText(msg.text) : msg.text}
+                  
+                  {/* Jotun Colors Buttons */}
+                  {isBot && mentionedColors.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap gap-2">
+                      {mentionedColors.map((color) => (
+                        <button key={color.id} type="button" onClick={() => onOpenColorInCatalog ? onOpenColorInCatalog(color) : onNavigate('jotun_colors')} className="flex items-center gap-2 bg-[#faf5f0] hover:bg-[#c87a3e]/15 border border-[#c87a3e]/35 rounded-xl px-2.5 py-1.5 transition shadow-sm">
+                          <span className="w-4 h-4 rounded-md border border-black/10 shrink-0" style={{ backgroundColor: color.hex }} />
+                          <span className="text-[11px] font-bold text-[#1c1917]">{color.nameAr} <span className="font-mono text-[#9b4916]">{color.code}</span></span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
+                <span className={`text-[10px] mt-1 block ${isBot ? 'text-gray-400 text-left' : 'text-white/70 text-right'}`}>{msg.timestamp}</span>
               </div>
             </div>
           );
         })}
+        
         {isTyping && (
-          <div className="flex flex-col items-start animate-in fade-in duration-100">
-            <div className="flex items-start gap-1.5 max-w-[90%] sm:max-w-[80%]">
-              <div className="w-6 h-6 rounded-lg copper-btn-gradient text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs"><Bot className="w-3.5 h-3.5" /></div>
-              <div className="bg-white border border-[#c87a3e]/30 rounded-2xl rounded-tr-xs px-3.5 py-2.5 flex items-center gap-2 shadow-2xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#c87a3e] animate-pulse" />
-                <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#c87a3e] animate-bounce [animation-delay:-0.3s]" /><span className="w-2 h-2 rounded-full bg-[#c87a3e] animate-bounce [animation-delay:-0.15s]" /><span className="w-2 h-2 rounded-full bg-[#c87a3e] animate-bounce" /></div>
-              </div>
+          <div className="flex justify-start gap-2">
+             <div className="w-8 h-8 rounded-full bg-[#c87a3e]/10 text-[#c87a3e] border border-[#c87a3e]/20 flex items-center justify-center shadow-sm">
+              <Bot className="w-5 h-5" />
+            </div>
+            <div className="bg-white border border-gray-100 p-4 rounded-2xl rounded-tl-sm shadow-sm flex items-center gap-1.5">
+              <span className="w-2 h-2 bg-[#c87a3e] rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+              <span className="w-2 h-2 bg-[#c87a3e] rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+              <span className="w-2 h-2 bg-[#c87a3e] rounded-full animate-bounce"></span>
             </div>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
-      <div className="px-3 py-1.5 bg-neutral-50/90 border-t border-neutral-200/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+
+      {/* Quick Questions */}
+      <div className="px-3 py-2 bg-white border-t border-gray-100 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
         {SUGGESTED_QUESTIONS.map((q, i) => (
-          <button key={i} type="button" disabled={isLoading} onClick={() => handleSendMessage(q)} className="shrink-0 text-[10px] sm:text-[11px] bg-white hover:bg-[#c87a3e]/10 text-neutral-700 hover:text-[#9b4916] border border-neutral-200 hover:border-[#c87a3e]/40 rounded-full px-2.5 py-1 transition-all text-right active:scale-95 disabled:opacity-50 font-medium shadow-2xs cursor-pointer whitespace-nowrap">{q}</button>
+          <button key={i} type="button" disabled={isLoading} onClick={() => handleSendMessage(q)} className="shrink-0 text-[10px] sm:text-xs bg-gray-50 hover:bg-[#c87a3e]/10 text-gray-600 hover:text-[#9b4916] border border-gray-200 hover:border-[#c87a3e]/40 rounded-full px-3 py-1.5 transition active:scale-95 disabled:opacity-50 whitespace-nowrap">{q}</button>
         ))}
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="p-2 sm:p-2.5 bg-white border-t border-neutral-200 flex items-center gap-2 shrink-0 shadow-sm">
-        <input ref={inputRef} type="text" value={inputText} onChange={(e) => setInputText(e.target.value)} onFocus={() => { setTimeout(scrollToBottom, 200); }} placeholder="اسأل المستشار الذكي عن الألوان والديكور..." disabled={isLoading} className="flex-1 bg-neutral-100/90 border border-neutral-300 focus:border-[#c87a3e] rounded-xl px-3 py-2 text-xs sm:text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-[#c87a3e]/20 transition-all disabled:opacity-50" />
-        <button type="submit" disabled={!inputText.trim() || isLoading} className="h-9 sm:h-10 px-3.5 rounded-xl copper-btn-gradient text-white flex items-center justify-center gap-1 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 active:scale-95 transition-all shadow-sm font-bold text-xs sm:text-sm cursor-pointer" title="إرسال"><span className="hidden xs:inline">إرسال</span><Send className="w-3.5 h-3.5 -scale-x-100" /></button>
-      </form>
+
+      {/* Input Area */}
+      <div className="p-3 bg-white shrink-0">
+        <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="flex items-end gap-2 max-w-4xl mx-auto">
+          <input
+            ref={inputRef}
+            type="text"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            placeholder="اكتب مساحة الأرضية (مثال: شقة 70 متر)..."
+            disabled={isLoading}
+            className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#c87a3e]/30 focus:border-[#c87a3e] transition disabled:opacity-50 text-gray-800"
+          />
+          <button
+            type="submit"
+            disabled={!inputText.trim() || isLoading}
+            className="h-12 w-12 bg-gradient-to-br from-[#c87a3e] to-[#a8612c] text-white rounded-xl flex items-center justify-center shadow-md hover:opacity-90 active:scale-95 transition disabled:opacity-50 flex-shrink-0"
+          >
+            <Send className="w-5 h-5 -ml-1 rotate-180" />
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
