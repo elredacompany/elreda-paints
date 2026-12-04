@@ -17,6 +17,8 @@ import {
   Copy,
   Info,
   MessageCircle,
+  Shield,
+  Hammer
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/companyData';
 
@@ -41,6 +43,12 @@ export const MaterialCalculatorModal: React.FC<MaterialCalculatorModalProps> = (
   const totals = calculateProjectTotals(project.rooms);
   const estimates = calculateMaterialEstimates(totals.totalNetPaintArea, settings);
 
+  // حساب الكرتون وحجر الجلخ بناءً على إجمالي مساحة الدهان (المرجع 210 متر لشقة 70 متر)
+  const baseArea = 210;
+  const ratio = totals.totalNetPaintArea / baseArea;
+  const cardboardRolls = Math.max(1, Math.ceil(ratio * 2));
+  const grindingStones = Math.max(1, Math.ceil(ratio * 2));
+
   const handleSettingChange = (field: keyof MaterialSettings, value: any) => {
     const updated = { ...settings, [field]: value };
     setSettings(updated);
@@ -63,6 +71,8 @@ export const MaterialCalculatorModal: React.FC<MaterialCalculatorModalProps> = (
 • إجمالي بستلات الدهان المطلوبة (${settings.bucketCapacityLiters} لتر): *${estimates.bucketsCount} بستلة* (${estimates.paintLiters} لتر)
 • سيلر مائي أساسي: *${estimates.primerBuckets} بستلة* (${estimates.primerLiters} لتر)
 • معجون حوائط: *${estimates.puttyBags} شيكارة* (تقريباً)
+• كرتون حماية الأرضية: *${cardboardRolls} لفة*
+• حجر جلخ: *${grindingStones} حجر*
 ━━━━━━━━━━━━━━━━━━
 💰 *التكلفة المقدرة:*
 • سعر المتر: ${settings.pricePerMeter} ${settings.currency}
@@ -96,7 +106,7 @@ _تم الحساب بواسطة تطبيق حاسبة المقاول للدها�
                 المقايسة وتقدير كميات الخامات
               </h3>
               <p className="text-xs text-slate-500 font-medium">
-                حساب بستلات الدهان، السيلر، المعجون وإجمالي تكلفة المتر
+                حساب بستلات الدهان، السيلر، المعجون ومتطلبات الحماية
               </p>
             </div>
           </div>
@@ -232,6 +242,35 @@ _تم الحساب بواسطة تطبيق حاسبة المقاول للدها�
                 </p>
               </div>
             </div>
+
+            {/* Protection & Prep Materials (New Addition) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <div className="bg-orange-50/80 p-4 rounded-2xl border border-orange-200 flex items-center justify-between">
+                <div>
+                  <span className="block text-xs font-bold text-orange-800 mb-1 flex items-center gap-1">
+                    <Shield className="w-3.5 h-3.5" /> كرتون حماية الأرضية
+                  </span>
+                  <p className="text-[11px] text-orange-600">لحماية السيراميك والرخام (لفة 25 كيلو)</p>
+                </div>
+                <div className="text-left shrink-0">
+                  <span className="text-3xl font-black text-orange-900">{cardboardRolls}</span>
+                  <span className="text-xs font-bold text-orange-700 mr-1">لفة</span>
+                </div>
+              </div>
+
+              <div className="bg-stone-100/80 p-4 rounded-2xl border border-stone-300 flex items-center justify-between">
+                <div>
+                  <span className="block text-xs font-bold text-stone-800 mb-1 flex items-center gap-1">
+                    <Hammer className="w-3.5 h-3.5" /> حجر جلخ
+                  </span>
+                  <p className="text-[11px] text-stone-600">لتسوية المحارة وإزالة الزوائد</p>
+                </div>
+                <div className="text-left shrink-0">
+                  <span className="text-3xl font-black text-stone-900">{grindingStones}</span>
+                  <span className="text-xs font-bold text-stone-700 mr-1">حجر</span>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Pricing & Quotation Section */}
@@ -301,7 +340,7 @@ _تم الحساب بواسطة تطبيق حاسبة المقاول للدها�
 
               <a
                 href={`${COMPANY_INFO.whatsappUrl}?text=${encodeURIComponent(
-                  `السلام عليكم، قمت بحساب مقايسة في حاسبة المواد لتطبيق الرضا:\n- صافي المساحة: ${totals.totalNetPaintArea} م²\n- البستلات: ${estimates.bucketsCount} بستلة\n- السيلر: ${estimates.primerBuckets} بستلة\n- المعجون: ${estimates.puttyBags} شكارة\nأود معرفة أحدث أسعار المواد وخامات الدهانات اليوم.`
+                  `السلام عليكم، قمت بحساب مقايسة في حاسبة المواد لتطبيق الرضا:\n- صافي المساحة: ${totals.totalNetPaintArea} م²\n- البستلات: ${estimates.bucketsCount} بستلة\n- السيلر: ${estimates.primerBuckets} بستلة\n- المعجون: ${estimates.puttyBags} شكارة\n- الكرتون: ${cardboardRolls} لفة\n- حجر الجلخ: ${grindingStones} حجر\nأود معرفة أحدث أسعار المواد وخامات الدهانات اليوم.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
