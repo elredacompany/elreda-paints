@@ -1,35 +1,16 @@
 {
-  "id": "/",
   "name": "شركة الرضا للدهانات والديكور",
   "short_name": "الرضا للدهانات",
-  "description": "شركة الرضا - تطبيق احترافي لحساب مقاولات الدهانات والديكورات بدقة متناهية",
+  "description": "تطبيق شركة الرضا للدهانات والديكور - حاسبة مواد ومستشار ذكي",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "dir": "rtl",
-  "lang": "ar",
-  "theme_color": "#667eea",
   "background_color": "#ffffff",
-  "categories": ["business", "lifestyle", "utilities"],
+  "theme_color": "#c87a3e",
   "icons": [
     {
-      "src": "/pwa-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/pwa-maskable-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
     }
   ]
 }
