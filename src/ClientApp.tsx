@@ -21,7 +21,7 @@ export function ClientApp() {
 
   const handleNavigate = (screen: Screen) => {
     setCurrentScreen(screen);
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); 
   };
 
   return (
@@ -42,7 +42,6 @@ export function ClientApp() {
         {currentScreen === 'smart_advisor' && <SmartAdvisorScreen onNavigate={handleNavigate} />}
         {currentScreen === 'smart_open' && <SmartOpenScreen onNavigate={handleNavigate} />}
       </div>
-
       <Navigation currentScreen={currentScreen} onNavigate={handleNavigate} />
     </div>
   );
