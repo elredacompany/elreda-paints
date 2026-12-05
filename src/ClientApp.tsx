@@ -15,6 +15,7 @@ import { SplashScreen } from './components/SplashScreen';
 import { SmartAdvisorScreen } from './components/SmartAdvisorScreen';
 import { SmartOpenScreen } from './components/SmartOpenScreen';
 import { Navigation } from './components/Navigation';
+import { PWAInstallBanner } from './components/PWAInstallBanner';
 
 export function ClientApp() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
@@ -42,7 +43,10 @@ export function ClientApp() {
         {currentScreen === 'smart_advisor' && <SmartAdvisorScreen onNavigate={handleNavigate} />}
         {currentScreen === 'smart_open' && <SmartOpenScreen onNavigate={handleNavigate} />}
       </div>
+
       <Navigation currentScreen={currentScreen} onNavigate={handleNavigate} />
+      
+      <PWAInstallBanner />
     </div>
   );
 }
