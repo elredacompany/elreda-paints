@@ -5,7 +5,6 @@ import { Download, X, Share } from 'lucide-react';
 export function PWAInstallBanner() {
   const [showBanner, setShowBanner] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
 
   useEffect(() => {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
@@ -15,31 +14,49 @@ export function PWAInstallBanner() {
     const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
     setIsIOS(isIOSDevice);
 
+    // 1. لو الحدث اتمسك في index.html، نظهر البانر
+    if (window.__deferredPWAInstallPrompt) {
+      setShowBanner(true);
+    }
+
+    // 2. نستمع للحدث لو جه متأخر
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
-      setDeferredPrompt(e);
+      window.__deferredPWAInstallPrompt = e;
+      setShowBanner(true);
+    };
+
+    // 3. نستمع للحدث المخصص اللي جاي من index.html
+    const handleCustomPrompt = () => {
       setShowBanner(true);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('alreda:beforeinstallprompt', handleCustomPrompt);
 
+    // 4. لو آيفون، نظهر البانر بعد 3 ثواني
     if (isIOSDevice) {
       setTimeout(() => setShowBanner(true), 3000);
     }
 
-    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('alreda:beforeinstallprompt', handleCustomPrompt);
+    };
   }, []);
 
   const handleInstallClick = async () => {
     if (isIOS) {
       alert("لتثبيت التطبيق على الآيفون:\n1. اضغط على زرار المشاركة (Share) في أسفل المتصفح.\n2. اختر (إضافة إلى الشاشة الرئيسية) Add to Home Screen.");
-    } else if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
+    } else if (window.__deferredPWAInstallPrompt) {
+      window.__deferredPWAInstallPrompt.prompt();
+      const { outcome } = await window.__deferredPWAInstallPrompt.userChoice;
       if (outcome === 'accepted') {
         setShowBanner(false);
       }
-      setDeferredPrompt(null);
+      window.__deferredPWAInstallPrompt = null;
+    } else {
+      alert("جاري تجهيز التطبيق... لو لم يظهر إشعار التثبيت، يرجى استخدام خيار (تثبيت التطبيق) من قائمة المتصفح (النقط الثلاثة).");
     }
   };
 
