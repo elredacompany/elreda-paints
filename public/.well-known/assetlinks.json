@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.elreda_paints.twa",
+        "sha256_cert_fingerprints": ["C5:17:CF:4C:54:BF:53:72:36:6A:C0:D2:92:5D:E8:52:33:B2:D6:15:81:63:3D:E7:7F:B0:6E:6B:C4:9D:14:D4"]
+      }
+    }]
