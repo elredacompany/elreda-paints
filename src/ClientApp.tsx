@@ -17,7 +17,7 @@ import { SmartOpenScreen } from './components/SmartOpenScreen';
 import { Navigation } from './components/Navigation';
 import { PWAInstallBanner } from './components/PWAInstallBanner';
 
-export function ClientApp() {
+export default function ClientApp() {  // <- هنا السر: ضفنا كلمة default
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
 
   const handleNavigate = (screen: Screen) => {
