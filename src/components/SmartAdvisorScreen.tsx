@@ -9,17 +9,41 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: any) {
   const [messages, setMessages] = useState<any[]>([
     {
       id: 'welcome-msg', role: 'assistant',
-      text: `أهلاً بك في **الرضا للدهانات والديكور**!\nأنا المستشار الهندسي الذكي الخاص بك. يمكنك كتابة مساحة الأرضية (مثلاً: شقة 70 متر) وسأقوم بحساب الكميات التقريبية الدقيقة لك.`,
+      // شيلنا النجوم من الرسالة الترحيبية
+      text: `أهلاً بك في شركة الرضا للدهانات والديكور.\nأنا المستشار الهندسي الذكي الخاص بك. يمكنك كتابة مساحة الأرضية (مثلاً: شقة 70 متر) وسأقوم بحساب الكميات التقريبية الدقيقة لك.`,
       timestamp: 'الآن',
     },
   ]);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [viewportHeight, setViewportHeight] = useState(null);
+  
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+
+  // الكود ده هو السر اللي بيخلي الشاشة تصغر لما الكيبورد يفتح
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+    
+    const handleResize = () => {
+      if (window.visualViewport) {
+        setViewportHeight(window.visualViewport.height);
+        setTimeout(scrollToBottom, 100); // عشان ينزل لآخر رسالة بعد ما الكيبورد يفتح
+      }
+    };
+    
+    window.visualViewport.addEventListener('resize', handleResize);
+    window.visualViewport.addEventListener('scroll', handleResize);
+    
+    return () => {
+      window.visualViewport?.removeEventListener('resize', handleResize);
+      window.visualViewport?.removeEventListener('scroll', handleResize);
+    };
+  }, []);
+
   useEffect(() => { scrollToBottom(); }, [messages, isTyping]);
 
   const handleSendMessage = async (textToSend?: string) => {
@@ -56,8 +80,41 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: any) {
 
   const handleResetChat = () => { setMessages([]); setInputText(''); };
 
+  // دالة تنسيق النص عشان تشيل أي نجوم وتظبط الشكل
+  const formatMessageText = (text: string) => {
+    const cleanText = text.replace(/\*\*/g, ''); // شيل أي ** لو جاية من البوت
+    return cleanText.split('\n').map((line, idx) => {
+      if (!line.trim()) return <div key={idx} className="h-2" />;
+      
+      if (line.trim().startsWith('•')) {
+        return (
+          <div key={idx} className="flex gap-2 mr-2 mb-1">
+            <span className="text-[#c87a3e] font-bold mt-0.5">•</span>
+            <span className="text-sm leading-relaxed text-gray-700 flex-1">{line.replace('•', '').trim()}</span>
+          </div>
+        );
+      }
+
+      if (line.includes('أولاً:') || line.includes('ثانياً:') || line.includes('ثالثاً:') || line.includes('رابعاً:') || line.includes('خامساً:') || line.includes('ملاحظة:') || line.includes('للتواصل:')) {
+        return (
+          <p key={idx} className="font-bold text-[#8b4513] text-sm mt-3 mb-1.5 border-b border-gray-100 pb-1">
+            {line.trim()}
+          </p>
+        );
+      }
+
+      return <p key={idx} className="text-sm leading-relaxed text-gray-700 mb-1">{line}</p>;
+    });
+  };
+
   return (
-    <div className="flex flex-col h-full w-full max-w-4xl mx-auto bg-[#fcfaf8] rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border border-[#c87a3e]/20 relative" style={{minHeight: '80vh'}}>
+    // هنا السر: استخدمنا viewportHeight عشان نتحكم في طول الشاشة
+    <div 
+      style={viewportHeight ? { height: `${viewportHeight - 20}px` } : { minHeight: '80vh' }} 
+      className="flex flex-col w-full max-w-4xl mx-auto bg-[#faf9f6] rounded-2xl shadow-xl overflow-hidden relative"
+    >
+      
+      {/* Header */}
       <div className="bg-gradient-to-r from-[#2c1e16] to-[#4a3325] text-white p-3 sm:px-5 flex items-center justify-between shrink-0 shadow-md z-10">
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => onNavigate('home')} className="p-1.5 hover:bg-white/10 rounded-full transition"><ArrowRight className="w-5 h-5" /></button>
@@ -77,23 +134,26 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: any) {
         </div>
       </div>
 
+      {/* Messages Area */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((msg) => {
           const isBot = msg.role === 'assistant';
           return (
-            <div key={msg.id} className={`flex ${isBot ? 'justify-start' : 'justify-start flex-row-reverse'} gap-2`}>
+            <div key={msg.id} className={`flex ${isBot ? 'justify-start' : 'justify-start flex-row-reverse'} gap-2 animate-in fade-in duration-200`}>
               <div className={`w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center shadow-sm ${isBot ? 'bg-[#c87a3e]/10 text-[#c87a3e] border border-[#c87a3e]/20' : 'bg-gray-200 text-gray-600'}`}>
                 {isBot ? <Bot className="w-5 h-5" /> : <User className="w-4 h-4" />}
               </div>
-              <div className={`max-w-[85%] rounded-2xl p-3 shadow-sm ${isBot ? 'bg-white border border-gray-100 rounded-tl-sm' : 'bg-gradient-to-br from-[#c87a3e] to-[#a8612c] text-white rounded-tr-sm'}`}>
-                <div className={`${isBot ? 'text-gray-700' : 'text-white'}`} style={{whiteSpace: 'pre-line'}}>
-                  {msg.text}
+              
+              <div className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${isBot ? 'bg-white border border-gray-100 rounded-tl-sm' : 'bg-gradient-to-br from-[#c87a3e] to-[#a8612c] text-white rounded-tr-sm'}`}>
+                <div className={`${isBot ? '' : 'text-white font-medium'}`}>
+                  {isBot ? formatMessageText(msg.text) : msg.text}
                 </div>
-                <span className={`text-[10px] mt-1 block ${isBot ? 'text-gray-400 text-left' : 'text-white/70 text-right'}`}>{msg.timestamp}</span>
+                <span className={`text-[10px] mt-1.5 block ${isBot ? 'text-gray-400 text-left' : 'text-white/70 text-right'}`}>{msg.timestamp}</span>
               </div>
             </div>
           );
         })}
+        
         {isTyping && (
           <div className="flex justify-start gap-2">
              <div className="w-8 h-8 rounded-full bg-[#c87a3e]/10 text-[#c87a3e] border border-[#c87a3e]/20 flex items-center justify-center shadow-sm"><Bot className="w-5 h-5" /></div>
@@ -107,7 +167,8 @@ export function SmartAdvisorScreen({ onNavigate, onOpenColorInCatalog }: any) {
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="p-3 bg-white shrink-0 border-t border-gray-100">
+      {/* Input Area */}
+      <div className="p-3 bg-white border-t border-gray-100 shrink-0 pb-6">
         <form onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }} className="flex items-end gap-2 max-w-4xl mx-auto">
           <input
             ref={inputRef}
